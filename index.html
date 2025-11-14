@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GenAI Enablement Monitor – Peer + Leadership + Literacy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --border: #e2e2ea;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger-soft: #fef2f2;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .user-table th,
+    .user-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .user-table th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .user-row {
+      cursor: pointer;
+    }
+
+    .user-row:hover {
+      background: #f9fafb;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: #f9fafb;
+    }
+
+    .tag-hesitant {
+      background: var(--danger-soft);
+    }
+
+    .score-pill {
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .detail-main {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .big-score {
+      font-size: 2.3rem;
+      font-weight: 700;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .persona-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .metric-group {
+      margin-bottom: 12px;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      width: 0;
+    }
+
+    .metric-value {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .xai-section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+    }
+
+    .xai-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .xai-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>GenAI Enablement Monitor</h1>
+    <p class="subtitle">
+      Monitoring the human side of GenAI adoption at BetaCorp — combining
+      <b>peer mentorship</b>, <b>leadership endorsement</b>, and
+      <b>literacy training</b>. Each readiness score is explainable, showing
+      which factors drive or limit adoption.
+    </p>
+
+    <div class="layout">
+      <!-- Left: Cohort table -->
+      <div class="card">
+        <div class="card-title">Cohort overview</div>
+        <p class="hint">
+          Click a person to see how mentorship, leadership, and training shape
+          their GenAI readiness.
+        </p>
+        <table class="user-table" id="userTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Team</th>
+              <th>Readiness</th>
+              <th>Profile</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right: Detail / XAI view -->
+      <div class="card">
+        <div class="card-title">Individual explanation</div>
+        <div id="detailPanel">
+          <p class="hint">
+            Select a person on the left to view their readiness score and an
+            explanation of what’s driving it.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. Sample data ---------------------------------------------------
+    // In a real deployment, you could fetch this from a static JSON file.
+    const users = [
+      {
+        id: "P6",
+        name: "John",
+        persona: "The Builder",
+        team: "Engineering",
+        role: "Engineering Manager",
+        baselineConfidence: 3.0, // 1–5
+        trainingScore: 0.8,      // 0–1 (formal + practice)
+        peerSessions: 3,         // count
+        leadershipSignals: 2,    // # of AI mentions / stories seen
+        deltaUsage: 0.6,         // normalized change in usage
+        deltaConfidence: 0.5     // normalized change in confidence
+      },
+      {
+        id: "P5",
+        name: "Jacob",
+        persona: "The Skeptic",
+        team: "Risk & Compliance",
+        role: "Risk Advisor",
+        baselineConfidence: 2.5,
+        trainingScore: 0.9,
+        peerSessions: 1,
+        leadershipSignals: 1,
+        deltaUsage: 0.2,
+        deltaConfidence: 0.1
+      },
+      {
+        id: "P7",
+        name: "Jai",
+        persona: "The Transformer",
+        team: "Platform Engineering",
+        role: "Engineering Manager",
+        baselineConfidence: 4.0,
+        trainingScore: 1.0,
+        peerSessions: 4,
+        leadershipSignals: 3,
+        deltaUsage: 0.8,
+        deltaConfidence: 0.7
+      },
+      {
+        id: "A1",
+        name: "Mia",
+        persona: "",
+        team: "Marketing",
+        role: "Marketing Manager",
+        baselineConfidence: 2.8,
+        trainingScore: 0.6,
+        peerSessions: 2,
+        leadershipSignals: 2,
+        deltaUsage: 0.4,
+        deltaConfidence: 0.3
+      },
+      {
+        id: "A2",
+        name: "Leo",
+        persona: "",
+        team: "Analytics",
+        role: "Data Analyst",
+        baselineConfidence: 3.2,
+        trainingScore: 0.7,
+        peerSessions: 1,
+        leadershipSignals: 0,
+        deltaUsage: 0.3,
+        deltaConfidence: 0.2
+      },
+      {
+        id: "A3",
+        name: "Sara",
+        persona: "",
+        team: "Customer Support",
+        role: "Team Lead",
+        baselineConfidence: 2.3,
+        trainingScore: 0.5,
+        peerSessions: 0,
+        leadershipSignals: 1,
+        deltaUsage: 0.1,
+        deltaConfidence: 0.1
+      }
+    ];
+
+    // --- 2. Compute readiness score & helper fields -----------------------
+
+    function normalizePeerSessions(n) {
+      // assume 0–4 is typical range
+      return Math.max(0, Math.min(n / 4, 1));
+    }
+
+    function normalizeLeadershipSignals(n) {
+      // assume 0–3 is typical
+      return Math.max(0, Math.min(n / 3, 1));
+    }
+
+    function computeReadiness(u) {
+      const training = u.trainingScore; // already 0–1
+      const peer = normalizePeerSessions(u.peerSessions);
+      const leadership = normalizeLeadershipSignals(u.leadershipSignals);
+      const behavior = (u.deltaUsage + u.deltaConfidence) / 2; // 0–1
+
+      // Weighted combination
+      const score =
+        0.35 * training +
+        0.25 * peer +
+        0.2 * leadership +
+        0.2 * behavior;
+
+      return {
+        score: score * 100, // 0–100 for display
+        training,
+        peer,
+        leadership,
+        behavior
+      };
+    }
+
+    function isHesitant(u) {
+      return u.baselineConfidence >= 2 && u.baselineConfidence <= 3.2;
+    }
+
+    // --- 3. Render cohort table ------------------------------------------
+
+    const tbody = document.querySelector("#userTable tbody");
+
+    users.forEach((u) => {
+      const metrics = computeReadiness(u);
+      const tr = document.createElement("tr");
+      tr.className = "user-row";
+      tr.dataset.userId = u.id;
+
+      const nameTd = document.createElement("td");
+      nameTd.textContent = u.name;
+      tr.appendChild(nameTd);
+
+      const teamTd = document.createElement("td");
+      teamTd.textContent = u.team;
+      tr.appendChild(teamTd);
+
+      const scoreTd = document.createElement("td");
+      const scoreSpan = document.createElement("span");
+      scoreSpan.className = "score-pill";
+      scoreSpan.textContent = metrics.score.toFixed(0) + "/100";
+      scoreTd.appendChild(scoreSpan);
+      tr.appendChild(scoreTd);
+
+      const profileTd = document.createElement("td");
+      if (isHesitant(u)) {
+        const tag = document.createElement("span");
+        tag.className = "tag tag-hesitant";
+        tag.textContent = "Moderate / Hesitant";
+        profileTd.appendChild(tag);
+      } else {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "General";
+        profileTd.appendChild(tag);
+      }
+      tr.appendChild(profileTd);
+
+      tbody.appendChild(tr);
+    });
+
+    // --- 4. Detail panel with XAI explanation ----------------------------
+
+    const detailPanel = document.getElementById("detailPanel");
+
+    function renderDetail(userId) {
+      const u = users.find((x) => x.id === userId);
+      if (!u) return;
+
+      const m = computeReadiness(u);
+
+      // Determine top drivers
+      const components = [
+        { key: "Training & literacy", value: m.training },
+        { key: "Peer mentorship", value: m.peer },
+        { key: "Leadership signals", value: m.leadership },
+        { key: "Behavior change", value: m.behavior }
+      ];
+
+      const sorted = components
+        .slice()
+        .sort((a, b) => b.value - a.value);
+
+      const topDrivers = sorted.slice(0, 2);
+      const weakest = sorted[sorted.length - 1];
+
+      const hesitantFlag = isHesitant(u);
+
+      detailPanel.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <div class="detail-main">
+              <div class="big-score">${m.score.toFixed(0)}</div>
+              <div>
+                <div class="score-label">GenAI Readiness Score</div>
+                <div class="persona-label">
+                  ${u.role} · ${u.team}${
+                    u.persona ? " · " + u.persona : ""
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            ${
+              hesitantFlag
+                ? '<span class="tag tag-hesitant">Moderate / Hesitant cohort</span>'
+                : '<span class="tag">General cohort</span>'
+            }
+          </div>
+        </div>
+
+        <div class="pill-row">
+          <span class="tag">Peer mentorship: ${u.peerSessions} sessions</span>
+          <span class="tag">Leadership signals: ${u.leadershipSignals}</span>
+          <span class="tag">Training score: ${(u.trainingScore * 100).toFixed(0)}%</span>
+        </div>
+
+        <div class="metric-group">
+          <div class="metric-label">Training & literacy</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${(m.training * 100).toFixed(0)}%;"></div>
+          </div>
+          <div class="metric-value">${(m.training * 100).toFixed(
+            0
+          )}% of target</div>
+        </div>
+
+        <div class="metric-group">
+          <div class="metric-label">Peer mentorship engagement</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${(m.peer * 100).toFixed(0)}%;"></div>
+          </div>
+          <div class="metric-value">${u.peerSessions} sessions (normalized)</div>
+        </div>
+
+        <div class="metric-group">
+          <div class="metric-label">Leadership endorsement exposure</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${(m.leadership * 100).toFixed(0)}%;"></div>
+          </div>
+          <div class="metric-value">${u.leadershipSignals} signals logged</div>
+        </div>
+
+        <div class="metric-group">
+          <div class="metric-label">Behavior change (usage + confidence)</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${(m.behavior * 100).toFixed(0)}%;"></div>
+          </div>
+          <div class="metric-value">
+            Usage & confidence uplift: ${((u.deltaUsage + u.deltaConfidence) /
+              2 *
+              100).toFixed(0)}%
+          </div>
+        </div>
+
+        <div class="xai-section-title">Why this score?</div>
+        <ul class="xai-list">
+          ${topDrivers
+            .map(
+              (d) =>
+                `<li><b>${d.key}</b> is a strong positive driver for this person.</li>`
+            )
+            .join("")}
+          <li><b>${weakest.key}</b> is currently the weakest area, limiting further readiness gains.</li>
+        </ul>
+
+        <div class="xai-section-title">What to do next?</div>
+        <p class="xai-note">
+          ${
+            hesitantFlag
+              ? "As a moderate / hesitant user, additional focused support here could have an outsized impact. Consider pairing them with a peer mentor or spotlighting leadership signals for their team."
+              : "To move this person from readiness to strategic impact, focus on strengthening the weakest component above while maintaining their current strengths."
+          }
+        </p>
+      `;
+    }
+
+    // Attach click handlers
+    tbody.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr.user-row");
+      if (!tr) return;
+      const id = tr.dataset.userId;
+      renderDetail(id);
+    });
+
+    // Optionally select a default person
+    if (users.length > 0) {
+      renderDetail(users[0].id);
+    }
+  </script>
+</body>
+</html>
